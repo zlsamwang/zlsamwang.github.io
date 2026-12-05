@@ -16,6 +16,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232b6cb0'/%3E%3Ctext x='32' y='43' font-family='system-ui,sans-serif' font-size='30' font-weight='600' fill='white' text-anchor='middle'%3ESW%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/index.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.0/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -60,12 +61,68 @@
       <section id="about" class="about">
         <div class="wrap">
           <h2>About me</h2>
-          <p>
-            I'm currently a student at the University of Chicago, majoring in Computational and Applied Mathematics.
-            My research spans AI, hydraulic systems modeling, data analysis, and number theory, and I enjoy applying
-            mathematical and statistical methods to data rich problems from the real world. Besides academics, I enjoy sports
-            a lot, such as soccer, skiing, and tennis.
-          </p>
+
+          <div class="about-tabs" role="tablist" aria-label="Ways to read this introduction">
+            <button type="button" role="tab" id="tab-plain" aria-controls="about-plain" aria-selected="true" class="about-tab is-active"><i class="ph ph-text-aa" aria-hidden="true"></i>Plain</button>
+            <button type="button" role="tab" id="tab-def" aria-controls="about-def" aria-selected="false" tabindex="-1" class="about-tab"><i class="ph ph-function" aria-hidden="true"></i>Definition</button>
+            <button type="button" role="tab" id="tab-code" aria-controls="about-code" aria-selected="false" tabindex="-1" class="about-tab"><i class="ph ph-code" aria-hidden="true"></i>Code</button>
+          </div>
+
+          <div class="about-panels" id="about-panels">
+            <div class="about-panel is-active" role="tabpanel" id="about-plain" aria-labelledby="tab-plain">
+              <p class="about-plain-text">
+                I'm currently a student at the University of Chicago, majoring in Computational and Applied Mathematics.
+                My research spans AI, hydraulic systems modeling, data analysis, and number theory, and I enjoy applying
+                mathematical and statistical methods to data rich problems from the real world. Besides academics, I enjoy sports
+                a lot, such as soccer, skiing, and tennis.
+              </p>
+            </div>
+
+            <div class="about-panel" role="tabpanel" id="about-def" aria-labelledby="tab-def" hidden>
+              <div class="definition">
+                <p class="definition-head"><strong>Definition 1.1</strong> (Sam Wang)<span class="definition-dot">.</span></p>
+                <p>A student at the University of Chicago, majoring in Computational and Applied Mathematics, satisfying:</p>
+                <ol class="definition-list">
+                  <li><span class="roman">(i)</span><span>research ⊆ { AI, hydraulic systems modeling, data analysis, number theory };</span></li>
+                  <li><span class="roman">(ii)</span><span>for every real problem <var>P</var> with data <var>D</var>, he applies mathematical and statistical methods to <var>D</var>;</span></li>
+                  <li><span class="roman">(iii)</span><span>free time ↦ { soccer, skiing, tennis }.</span></li>
+                </ol>
+                <p class="qed" aria-label="end of definition">∎</p>
+              </div>
+            </div>
+
+            <div class="about-panel" role="tabpanel" id="about-code" aria-labelledby="tab-code" hidden>
+              <div class="code-window">
+                <div class="code-bar" aria-hidden="true">
+                  <span class="code-dot"></span><span class="code-dot"></span><span class="code-dot"></span>
+                  <span class="code-file">sam_wang.py</span>
+                </div>
+<pre class="code-body" id="about-code-body"><code><span class="tk-kw">class</span> <span class="tk-cls">SamWang</span>(<span class="tk-cls">Student</span>):
+    school   = <span class="tk-str">"University of Chicago"</span>
+    major    = <span class="tk-str">"Computational and Applied Mathematics"</span>
+    research = [<span class="tk-str">"AI"</span>, <span class="tk-str">"hydraulic systems modeling"</span>,
+                <span class="tk-str">"data analysis"</span>, <span class="tk-str">"number theory"</span>]
+    hobbies  = [<span class="tk-str">"soccer"</span>, <span class="tk-str">"skiing"</span>, <span class="tk-str">"tennis"</span>]
+
+    <span class="tk-kw">def</span> <span class="tk-fn">solve</span>(<span class="tk-self">self</span>, problem):
+        <span class="tk-cm"># real problems, real data</span>
+        <span class="tk-kw">return</span> statistics(mathematics(problem.data))</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="interests">
+            <p class="interests-label">What I work on, and where to see it</p>
+            <div class="interest-chips" id="interest-chips">
+              <button type="button" class="interest-chip" data-target="#github-repos" data-label="On GitHub" data-detail="Building AI tools, like an agent that finds internships and helps fill out applications."><i class="ph ph-brain" aria-hidden="true"></i>AI</button>
+              <button type="button" class="interest-chip" data-target="#projects" data-label="Projects" data-detail="A Digital Twin for hydraulic management in Nanjing, and a model of Sri Lanka's cascading tank irrigation."><i class="ph ph-drop" aria-hidden="true"></i>Hydraulic modeling</button>
+              <button type="button" class="interest-chip" data-target="#publications" data-label="Publications" data-detail="Microplastics and fishing yield across 100 nations, bias in jury selection and Olympic diving, opioid access data in R."><i class="ph ph-chart-line-up" aria-hidden="true"></i>Data analysis</button>
+              <button type="button" class="interest-chip" data-target="#publications" data-label="Publications" data-detail="A paper on Goldbach's and de Polignac's conjectures, and six weeks of number theory at the Ross Program."><i class="ph ph-infinity" aria-hidden="true"></i>Number theory</button>
+              <button type="button" class="interest-chip" data-target="#games" data-label="Games" data-detail="Zelda, Splatoon, and Outer Wilds, which also inspired The Incomplete Archive."><i class="ph ph-game-controller" aria-hidden="true"></i>Games</button>
+              <button type="button" class="interest-chip" data-target="" data-label="" data-detail="Soccer, skiing, and tennis when I'm away from the desk."><i class="ph ph-soccer-ball" aria-hidden="true"></i>Sports</button>
+            </div>
+            <p class="interest-detail" id="interest-detail" aria-live="polite">Hover or tap a topic.</p>
+          </div>
         </div>
       </section>
 
@@ -427,6 +484,109 @@
           console.error(err);
           showError();
         });
+    })();
+  </script>
+
+  <script>
+    // About: tabs (Plain / Definition / Code), typed code view, and interest chips.
+    (function () {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const tabs = Array.prototype.slice.call(document.querySelectorAll(".about-tab"));
+      const panelsWrap = document.getElementById("about-panels");
+      if (!tabs.length || !panelsWrap) return;
+
+      // Typed code: empty every text node, then refill character by character.
+      const codeEl = document.querySelector("#about-code-body code");
+      const textNodes = [];
+      const fullText = [];
+      (function collect(node) {
+        node.childNodes.forEach(function (child) {
+          if (child.nodeType === Node.TEXT_NODE) { textNodes.push(child); fullText.push(child.textContent); }
+          else collect(child);
+        });
+      })(codeEl);
+      let typed = false;
+
+      function typeCode() {
+        if (typed) return;
+        typed = true;
+        if (reduceMotion) return;
+        const pre = codeEl.parentElement;
+        pre.style.minHeight = pre.offsetHeight + "px"; // reserve the final size so nothing below moves
+        textNodes.forEach(function (n) { n.textContent = ""; });
+        const cursor = document.createElement("span");
+        cursor.className = "type-cursor";
+        codeEl.appendChild(cursor);
+        let ni = 0, ci = 0;
+        function tick() {
+          for (let s = 0; s < 3 && ni < textNodes.length; s++) {
+            ci++;
+            textNodes[ni].textContent = fullText[ni].slice(0, ci);
+            if (ci >= fullText[ni].length) { ni++; ci = 0; }
+          }
+          if (ni < textNodes.length) setTimeout(tick, 16);
+          else setTimeout(function () { cursor.remove(); }, 1600);
+        }
+        tick();
+      }
+
+      function select(tab, focus) {
+        tabs.forEach(function (t) {
+          const on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          const panel = document.getElementById(t.getAttribute("aria-controls"));
+          panel.classList.toggle("is-active", on);
+          panel.hidden = !on;
+        });
+        if (focus) tab.focus();
+        if (tab.id === "tab-code") typeCode();
+      }
+
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { select(tab, false); });
+        tab.addEventListener("keydown", function (e) {
+          let next = null;
+          if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+          else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+          else if (e.key === "Home") next = tabs[0];
+          else if (e.key === "End") next = tabs[tabs.length - 1];
+          if (next) { e.preventDefault(); select(next, true); }
+        });
+      });
+
+      // Interest chips: hover or focus previews, click pins it and offers a jump link.
+      const detail = document.getElementById("interest-detail");
+      const chips = Array.prototype.slice.call(document.querySelectorAll(".interest-chip"));
+      let pinned = null;
+
+      function show(chip) {
+        detail.textContent = "";
+        const text = document.createElement("span");
+        text.className = "detail-text";
+        text.textContent = chip.dataset.detail;
+        detail.appendChild(text);
+        if (chip.dataset.target) {
+          const link = document.createElement("a");
+          link.href = chip.dataset.target;
+          link.textContent = "See " + chip.dataset.label;
+          const icon = document.createElement("i");
+          icon.className = "ph ph-arrow-down";
+          icon.setAttribute("aria-hidden", "true");
+          link.appendChild(icon);
+          detail.appendChild(link);
+        }
+        chips.forEach(function (c) { c.classList.toggle("is-current", c === chip); });
+      }
+
+      chips.forEach(function (chip) {
+        chip.setAttribute("aria-controls", "interest-detail");
+        chip.addEventListener("mouseenter", function () { show(chip); });
+        chip.addEventListener("focus", function () { show(chip); });
+        chip.addEventListener("mouseleave", function () { if (pinned) show(pinned); });
+        chip.addEventListener("click", function () { pinned = chip; show(chip); });
+      });
     })();
   </script>
 
