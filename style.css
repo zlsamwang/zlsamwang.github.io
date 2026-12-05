@@ -322,6 +322,32 @@ section h2::before {
   background: var(--blue-700);
 }
 
+/* GitHub repos (live from API) */
+.gh-intro {
+  margin: -14px 0 20px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.gh-status {
+  color: var(--ink-soft);
+  font-style: italic;
+  margin: 0;
+}
+
+.gh-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.gh-card .card-head h3 {
+  word-break: break-word;
+}
+
+#github-repos > .wrap > .card-links {
+  margin-top: 20px;
+}
+
 /* My World page */
 #my-world-view {
   min-height: 100vh;
