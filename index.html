@@ -26,6 +26,7 @@
   <div id="site-content">
 
     <header class="hero">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
       <div class="wrap hero-inner">
         <div class="avatar"><img src="myphoto.jpg" alt="Zilong (Sam) Wang"></div>
         <div class="hero-text">
@@ -426,6 +427,194 @@
           console.error(err);
           showError();
         });
+    })();
+  </script>
+
+  <script>
+    // Hero background: a drifting graph (nodes + edges) that reaches toward the cursor,
+    // with faint math symbols floating upward. Pauses off screen and in background tabs.
+    (function () {
+      const canvas = document.getElementById("hero-canvas");
+      const hero = canvas && canvas.parentElement;
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const SYMBOLS = ["∑", "∫", "π", "∞", "√", "∂", "ℕ", "ℤ", "ℝ", "λ", "θ", "Δ", "e", "≡", "∀", "∃", "p", "σ", "φ", "ζ(s)", "n!", "mod p", "x²", "∇"];
+      const LINK = 130;          // max edge length in px
+      const MOUSE_LINK = 180;    // cursor reach
+      let width = 0, height = 0, dpr = 1;
+      let nodes = [], glyphs = [];
+      let mouse = { x: -9999, y: -9999, active: false };
+      let running = false, onScreen = true, rafId = null, last = 0;
+
+      function rand(a, b) { return a + Math.random() * (b - a); }
+
+      function resize() {
+        const rect = hero.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const area = width * height;
+        const nodeCount = Math.max(24, Math.min(90, Math.round(area / 11000)));
+        const glyphCount = Math.max(8, Math.min(26, Math.round(area / 40000)));
+        nodes = Array.from({ length: nodeCount }, function () {
+          return { x: rand(0, width), y: rand(0, height), vx: rand(-0.18, 0.18), vy: rand(-0.18, 0.18), r: rand(1.6, 3.2) };
+        });
+        glyphs = Array.from({ length: glyphCount }, function () { return makeGlyph(true); });
+      }
+
+      function makeGlyph(anywhere) {
+        return {
+          text: SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+          x: rand(0, width),
+          y: anywhere ? rand(0, height) : height + rand(20, 80),
+          size: rand(16, 38),
+          speed: rand(0.08, 0.28),
+          sway: rand(0, Math.PI * 2),
+          rot: rand(-0.35, 0.35),
+          alpha: rand(0.07, 0.16)
+        };
+      }
+
+      function step(dt) {
+        const k = dt / 16.67;
+        nodes.forEach(function (n) {
+          // gentle pull toward the cursor
+          if (mouse.active) {
+            const dx = mouse.x - n.x, dy = mouse.y - n.y;
+            const d = Math.hypot(dx, dy);
+            if (d < MOUSE_LINK && d > 1) {
+              n.vx += (dx / d) * 0.012 * k;
+              n.vy += (dy / d) * 0.012 * k;
+            }
+          }
+          // keep speeds calm
+          const sp = Math.hypot(n.vx, n.vy);
+          if (sp > 0.6) { n.vx *= 0.6 / sp; n.vy *= 0.6 / sp; }
+          if (sp < 0.08) { n.vx += rand(-0.02, 0.02); n.vy += rand(-0.02, 0.02); }
+          n.x += n.vx * k;
+          n.y += n.vy * k;
+          if (n.x < -20) n.x = width + 20; else if (n.x > width + 20) n.x = -20;
+          if (n.y < -20) n.y = height + 20; else if (n.y > height + 20) n.y = -20;
+        });
+        glyphs.forEach(function (g, i) {
+          g.y -= g.speed * k;
+          g.sway += 0.01 * k;
+          if (g.y < -60) glyphs[i] = makeGlyph(false);
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // math symbols
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        glyphs.forEach(function (g) {
+          ctx.save();
+          ctx.translate(g.x + Math.sin(g.sway) * 12, g.y);
+          ctx.rotate(g.rot);
+          ctx.globalAlpha = g.alpha;
+          ctx.fillStyle = "#1e4e7f";
+          ctx.font = "500 " + g.size + "px 'Geist Variable', system-ui, sans-serif";
+          ctx.fillText(g.text, 0, 0);
+          ctx.restore();
+        });
+
+        // edges
+        ctx.lineWidth = 1;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < LINK * LINK) {
+              ctx.globalAlpha = (1 - Math.sqrt(d2) / LINK) * 0.35;
+              ctx.strokeStyle = "#3b82c4";
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+          if (mouse.active) {
+            const d = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+            if (d < MOUSE_LINK) {
+              ctx.globalAlpha = (1 - d / MOUSE_LINK) * 0.6;
+              ctx.strokeStyle = "#2b6cb0";
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // nodes
+        ctx.fillStyle = "#2b6cb0";
+        nodes.forEach(function (n) {
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function frame(t) {
+        const dt = last ? Math.min(t - last, 50) : 16.67;
+        last = t;
+        step(dt);
+        draw();
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (running || reduceMotion || !onScreen || document.hidden) return;
+        running = true;
+        last = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+
+      function stop() {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      hero.addEventListener("pointermove", function (e) {
+        const rect = hero.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouse.active = true;
+      });
+      hero.addEventListener("pointerleave", function () { mouse.active = false; });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { resize(); draw(); }, 150);
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) stop(); else start();
+      });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          onScreen = entries[0].isIntersecting;
+          if (onScreen) start(); else stop();
+        }).observe(hero);
+      }
+
+      resize();
+      draw(); // static first frame (and the only frame under reduced motion)
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!running) draw(); });
+      start();
     })();
   </script>
 
