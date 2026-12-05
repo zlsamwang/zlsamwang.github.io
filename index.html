@@ -32,6 +32,7 @@
         <a href="#education">Education</a>
         <a href="#publications">Publications</a>
         <a href="#projects">Projects</a>
+        <a href="#github-repos">GitHub</a>
         <a href="#honors">Honors</a>
         <a href="#games">Games</a>
         <a href="#contact">Contact</a>
@@ -168,6 +169,22 @@
         </div>
       </section>
 
+      <section id="github-repos">
+        <div class="wrap">
+          <h2>On GitHub</h2>
+          <p class="gh-intro">
+            Pulled live from the <a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">GitHub REST API</a>
+            every time this page loads, most recently updated first.
+          </p>
+          <div class="project-grid" id="gh-repo-grid">
+            <p class="gh-status" id="gh-status">Loading repositories…</p>
+          </div>
+          <div class="card-links">
+            <a class="card-btn" href="https://github.com/zlsamwang?tab=repositories" target="_blank" rel="noopener">See all on GitHub →</a>
+          </div>
+        </div>
+      </section>
+
       <section id="honors">
         <div class="wrap">
           <h2>Honors &amp; Awards</h2>
@@ -242,6 +259,120 @@
       <button type="button" id="exp-interact" class="interact-btn">Interact (E)</button>
     </div>
   </div>
+
+  <script>
+    // GitHub API integration: fetch public repos and render them as cards.
+    (function () {
+      const USER = "zlsamwang";
+      const MAX_REPOS = 6;
+      const HIDE = [USER + ".github.io"]; // repos not worth showing here
+      const CACHE_KEY = "gh-repos-" + USER;
+      const CACHE_MS = 10 * 60 * 1000; // reuse data for 10 min (API allows 60 calls/hour without login)
+
+      const grid = document.getElementById("gh-repo-grid");
+      const status = document.getElementById("gh-status");
+
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      }
+
+      function timeAgo(iso) {
+        const days = Math.floor((Date.now() - new Date(iso)) / 86400000);
+        if (days < 1) return "today";
+        if (days === 1) return "yesterday";
+        if (days < 30) return days + " days ago";
+        const months = Math.floor(days / 30);
+        if (months < 12) return months + (months === 1 ? " month ago" : " months ago");
+        const years = Math.floor(months / 12);
+        return years + (years === 1 ? " year ago" : " years ago");
+      }
+
+      function render(repos) {
+        const list = repos
+          .filter(function (r) { return !r.fork && !r.archived && HIDE.indexOf(r.name) === -1; })
+          .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); })
+          .slice(0, MAX_REPOS);
+
+        grid.textContent = "";
+        if (list.length === 0) {
+          grid.appendChild(el("p", "gh-status", "No public repositories yet."));
+          return;
+        }
+
+        list.forEach(function (r) {
+          const card = el("div", "card gh-card");
+
+          const head = el("div", "card-head");
+          const h3 = el("h3");
+          const link = el("a", null, r.name);
+          link.href = r.html_url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          h3.appendChild(link);
+          head.appendChild(h3);
+          head.appendChild(el("span", "card-meta", "Updated " + timeAgo(r.pushed_at)));
+          card.appendChild(head);
+
+          card.appendChild(el("p", "desc", r.description || "No description yet."));
+
+          const tags = el("div", "tag-list");
+          if (r.language) tags.appendChild(el("span", "tag", r.language));
+          tags.appendChild(el("span", "tag", "★ " + r.stargazers_count));
+          if (r.forks_count) tags.appendChild(el("span", "tag", "Forks " + r.forks_count));
+          card.appendChild(tags);
+
+          if (r.homepage) {
+            const links = el("div", "card-links");
+            const live = el("a", "card-btn card-btn-primary", "▶ Live site");
+            live.href = r.homepage;
+            live.target = "_blank";
+            live.rel = "noopener";
+            links.appendChild(live);
+            card.appendChild(links);
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      function readCache() {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(CACHE_KEY));
+          if (saved && Date.now() - saved.time < CACHE_MS) return saved.repos;
+        } catch (e) {}
+        return null;
+      }
+
+      function writeCache(repos) {
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), repos: repos }));
+        } catch (e) {}
+      }
+
+      const cached = readCache();
+      if (cached) {
+        render(cached);
+        return;
+      }
+
+      fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed")
+        .then(function (res) {
+          if (!res.ok) throw new Error("GitHub API returned " + res.status);
+          return res.json();
+        })
+        .then(function (repos) {
+          writeCache(repos);
+          render(repos);
+        })
+        .catch(function (err) {
+          console.error(err);
+          status.textContent = "Couldn't load repositories right now — see them directly on GitHub.";
+        });
+    })();
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
