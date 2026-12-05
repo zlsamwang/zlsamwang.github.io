@@ -637,31 +637,6 @@ section h2::before {
   white-space: nowrap;
 }
 
-/* Tagline reveal (B11) */
-.tagline {
-  padding: var(--space-900) 0;
-}
-
-/* Heading 3: 36 / 40 Semibold */
-.tagline-text {
-  max-width: 680px;
-  margin: 0;
-  font-size: 2.25rem;
-  line-height: 2.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.tagline-text .word {
-  opacity: 0.3;
-  transition: opacity 700ms var(--ease);
-}
-
-.tagline-text .word.is-lit {
-  opacity: 1;
-}
-
 /* Cards */
 .card-list {
   display: flex;
@@ -1243,13 +1218,9 @@ footer p {
     justify-content: center;
   }
   /* Heading 4: 30 / 36 on small screens */
-  .hero-text h1,
-  .tagline-text {
+  .hero-text h1 {
     font-size: 1.875rem;
     line-height: 2.25rem;
-  }
-  .tagline {
-    padding: var(--space-700) 0;
   }
   /* Caption 5 in mono so more of each line fits */
   .code-body {
@@ -1287,8 +1258,5 @@ footer p {
   .reveal {
     transform: none;
     transition: opacity var(--dur-fade) linear;
-  }
-  .tagline-text .word {
-    opacity: 1;
   }
 }

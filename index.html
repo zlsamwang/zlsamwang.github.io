@@ -181,12 +181,6 @@
         </div>
       </section>
 
-      <section class="tagline" aria-label="Focus">
-        <div class="wrap">
-          <p class="tagline-text" id="tagline-text">Mathematics and statistics,<br>applied to real problems with real data.</p>
-        </div>
-      </section>
-
       <section id="projects">
         <div class="wrap">
           <h2>Projects</h2>
@@ -779,7 +773,7 @@
   </script>
 
   <script>
-    // Scroll reveals, current section in nav, and the word by word tagline (IntersectionObserver only).
+    // Scroll reveals and current section in nav (IntersectionObserver only).
     (function () {
       if (!("IntersectionObserver" in window)) return;
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -826,50 +820,6 @@
         if (section) spy.observe(section);
       });
 
-      // 3. Tagline: each word lights up in reading order as it crosses the trigger line.
-      const tagline = document.getElementById("tagline-text");
-      if (!tagline || reduceMotion) return;
-      const parts = [];
-      tagline.childNodes.forEach(function (node) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          node.textContent.split(/(\s+)/).forEach(function (piece) {
-            if (!piece) return;
-            if (/^\s+$/.test(piece)) {
-              parts.push(document.createTextNode(piece));
-            } else {
-              const span = document.createElement("span");
-              span.className = "word";
-              span.textContent = piece;
-              parts.push(span);
-            }
-          });
-        } else {
-          parts.push(node.cloneNode(true));
-        }
-      });
-      tagline.textContent = "";
-      parts.forEach(function (p) { tagline.appendChild(p); });
-
-      const words = Array.prototype.slice.call(tagline.querySelectorAll(".word"));
-      let queue = [];
-      let timer = null;
-      function drain() {
-        if (!queue.length) { timer = null; return; }
-        queue.shift().classList.add("is-lit");
-        timer = setTimeout(drain, 70);
-      }
-      const wordObserver = new IntersectionObserver(function (entries) {
-        const hits = entries
-          .filter(function (e) { return e.isIntersecting; })
-          .map(function (e) { return e.target; })
-          .sort(function (a, b) { return words.indexOf(a) - words.indexOf(b); });
-        hits.forEach(function (w) {
-          wordObserver.unobserve(w);
-          queue.push(w);
-        });
-        if (hits.length && !timer) drain();
-      }, { rootMargin: "0px 0px -35% 0px" });
-      words.forEach(function (w) { wordObserver.observe(w); });
     })();
   </script>
 
